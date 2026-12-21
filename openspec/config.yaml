@@ -1,0 +1,17 @@
+schema: spec-driven
+
+context: |
+  This repository is a NestJS clients API used as a baseline for spec-driven work.
+  Specs describe observable behavior. Keep implementation details in design.md and tasks.md.
+  Default persistence is SQLite. MySQL is optional through DB_TYPE=mysql.
+  Tests use Jest: unit tests next to the source, e2e tests under test/.
+  Do not commit secrets, .env files, or local database files.
+
+rules:
+  proposal:
+    - State the intent, the in-scope behavior, and what is out of scope.
+  specs:
+    - Write requirements with SHALL or MUST and scenarios with WHEN / THEN.
+    - Cover success paths and the edge cases the change needs to define.
+  tasks:
+    - Include implementation tasks and Jest tests for the new behavior.
