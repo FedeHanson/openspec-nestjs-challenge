@@ -29,7 +29,7 @@ Cuerpo esperado de `POST /events`:
 
 Tipos aceptados: `payment.authorized`, `payment.captured`, `payment.refunded`, `payment.failed`.
 
-La especificación de este baseline está en [`openspec/specs/payment-events/spec.md`](openspec/specs/payment-events/spec.md). Úsala como referencia del formato de specs de este repo.
+La especificación de este baseline está en [`openspec/specs/payment-events/spec.md`](openspec/specs/payment-events/spec.md).
 
 ## Stack
 
@@ -51,11 +51,7 @@ src/
   events/                 Baseline de eventos de pago
   health/                 Health check
 test/                     Pruebas e2e
-openspec/
-  specs/                  Fuente de verdad del comportamiento actual
-  changes/                Cambios propuestos, uno por carpeta
-  changes/archive/        Cambios ya archivados
-  config.yaml             Contexto del proyecto para OpenSpec
+openspec/                 Especificaciones del proyecto
 ```
 
 ## Puesta en marcha
@@ -88,73 +84,23 @@ cp .env.example .env
 
 En `.env`, deja `DB_TYPE=mysql` y completa host, puerto, usuario, contraseña y base con los valores de `.env.example`. Después vuelve a ejecutar `npm run start:dev`.
 
-## Challenge — Parte 1
+## Challenge
 
-Implementa acciones sobre tarjetas de forma **asíncrona** e **idempotente**.
+El sistema necesita gestionar **solicitudes de cambio de estado sobre un cliente**. Por ejemplo, suspender o reactivar un cliente, registrando cada solicitud con motivo, fecha y estado resultante, y permitiendo consultar el estado actual del cliente y sus solicitudes.
 
-### Qué se pide
+Los sistemas consumidores pueden reintentar o enviar la misma solicitud más de una vez. El sistema debe ser **idempotente**: no debe procesar ni duplicar una solicitud ya recibida.
 
-1. `POST /card-actions`
-   - Acepta una solicitud de acción sobre una tarjeta.
-   - Responde `202 Accepted`.
-   - El cuerpo de la respuesta incluye un `requestId` que identifica la solicitud.
-2. `GET /card-actions/:requestId`
-   - Permite consultar el estado de esa solicitud.
+Se espera validación de entrada adecuada, manejo de errores y casos límite (por ejemplo, cliente inexistente, transiciones de estado inválidas, solicitud repetida con datos en conflicto) y tests automatizados.
 
-El contrato exacto de entrada, los estados posibles y el detalle de la respuesta forman parte de tu propuesta. Defínelos en la spec antes de implementar.
+El diseño de la API, el modelo de datos y la implementación técnica quedan a criterio de quien resuelve el ejercicio.
 
-Campos de partida razonables para la solicitud: identificador de la tarjeta, tipo de acción (por ejemplo bloquear, desbloquear o actualizar un límite) y los datos que esa acción necesite. Puedes ajustarlos si lo justificas en los artefactos de OpenSpec.
-
-### Cómo trabajarlo
-
-Este ejercicio se resuelve con OpenSpec. Primero acuerda el comportamiento, después implementa.
-
-Durante la Parte 1 vas a tener que cerrar, en la spec, casos que el enunciado deja abiertos a propósito. Entre ellos:
-
-- Qué ocurre si llega de nuevo el mismo `requestId` con un payload distinto.
-- Cómo se refleja un fallo o un timeout del procesamiento interno cuando el cliente consulta el estado.
-- Qué validaciones de entrada aplican y qué respuestas corresponden.
-
-Documenta esas decisiones como requisitos y escenarios verificables. No dejes el comportamiento implícito solo en el código.
-
-### Parte 2
-
-Cuando la Parte 1 esté lista, o durante el ejercicio, vas a recibir un pedido de cambio de seguimiento (Parte 2). Hasta entonces, concéntrate en dejar la Parte 1 especificada, implementada y verificable.
-
-## Cómo usar OpenSpec en este repo
-
-OpenSpec separa el comportamiento actual (`openspec/specs/`) de los cambios propuestos (`openspec/changes/`).
-
-Flujo esperado:
-
-1. **explore** (opcional): aclara el problema y el alcance antes de proponer.
-2. **propose**: crea una carpeta en `openspec/changes/<nombre>/` con `proposal.md`, specs delta, `design.md` y `tasks.md`.
-3. **Revisa y ajusta** esos artefactos. Los requisitos deben ser observables y los escenarios deben poder probarse.
-4. **apply**: implementa el cambio y los tests según `tasks.md`.
-5. **verify**: confirma que el comportamiento coincide con la spec y que Jest pasa.
-6. **archive**: fusiona los deltas en `openspec/specs/` y mueve el cambio a `openspec/changes/archive/`.
-
-Las specs delta usan `## ADDED Requirements`, `## MODIFIED Requirements` y `## REMOVED Requirements`. El baseline de eventos de pago muestra el estilo: propósito, requisitos con SHALL/MUST y escenarios `WHEN` / `THEN`.
-
-CLI útil:
-
-```bash
-npx @fission-ai/openspec list
-npx @fission-ai/openspec list --specs
-npx @fission-ai/openspec validate
-```
-
-El CLI de OpenSpec requiere Node.js 22.20 o superior. La API y los tests corren con Node.js 20 o superior.
+Este proyecto sigue Spec-Driven Development con OpenSpec. La carpeta `openspec/` contiene las especificaciones del proyecto.
 
 ## Entregables
 
-- Artefactos de OpenSpec para la Parte 1, revisados antes de implementar.
-- Código NestJS alineado con esa spec.
-- Tests en Jest que cubran el comportamiento nuevo, unitarios y/o e2e según corresponda.
-- Historial de commits separado:
-  1. artefactos de spec
-  2. implementación y tests
-  3. archive, cuando el cambio quede cerrado
+- Especificaciones del comportamiento nuevo.
+- Código NestJS alineado con esas especificaciones.
+- Tests automatizados que cubran el comportamiento nuevo, incluidos validación, errores y casos límite.
 - El repositorio queda libre de secretos: `.env` y los archivos locales de base de datos permanecen fuera de git.
 
-Cuando termines la Parte 1, el repositorio debe poder clonarse y verificarse con `npm install`, `npm test` y `npm run test:e2e`.
+Al terminar, el repositorio debe poder clonarse y verificarse con `npm install`, `npm test` y `npm run test:e2e`.
